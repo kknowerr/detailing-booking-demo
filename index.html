@@ -192,7 +192,7 @@ function draw(){
   $("days").innerHTML=DAYS.map(d=>`<button type="button" class="day" data-k="${key(d)}" aria-pressed="${key(d)===S.day}"><small>${d.toLocaleDateString(undefined,{weekday:"short"})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString(undefined,{month:"short"})}</small></button>`).join("");
   const D=DAYS.find(d=>key(d)===S.day)||DAYS[0];
   $("slots").innerHTML=TIMES.map(t=>`<button type="button" class="slot" data-t="${t}" aria-pressed="${t===S.time}" ${taken(D,t)?"disabled":""}>${t}</button>`).join("");
-  const rows=[[P.sv.n+", "+SIZE[si].n.toLowerCase(),money(P.base)]];
+  const rows=[[P.sv.n+", "+SIZE[si].n,money(P.base)]];
   if(P.extra)rows.push([P.co.n+" condition",money(P.extra)]);
   P.adds.forEach(a=>rows.push([a.n,money(a.p)]));
   $("rows").innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
