@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detailing booking demo</title>
+<meta name="claude:search" content="A demo booking page for a mobile car detailing business. Customers pick a service, their vehicle size, how dirty the car is and add-ons, see a live price and time estimate, choose a slot and leave their details. Glossy red car illustration over a white page with aqua accents, like an online appointment checkout. Sample prices only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#101418,#eef2f4);--mut:light-dark(#566069,#9aa6ae);--line:light-dark(#dde3e7,#2a3138);--card:light-dark(#f4f7f8,#1a1f24);--red:#c3142f;--aqua:light-dark(#007d99,#2fd0ee);--aquabg:light-dark(#e3f6fa,#0f3139)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{padding-block:14px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:800 20px Archivo,sans-serif;letter-spacing:-.01em}
+.logo b{color:var(--red)}
+.demo{font-size:13px;color:var(--mut)}
+.hero{background:linear-gradient(180deg,var(--aquabg),var(--bg))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hero p{color:var(--mut);max-width:34em;margin:14px 0 0}
+.hero svg{width:100%;height:auto;display:block}
+.facts{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-weight:600}
+.facts span{color:var(--aqua)}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+section.step{border-top:1px solid var(--line);padding:22px 0}
+section.step:first-child{border-top:0;padding-top:0}
+.step h2{font-size:24px;font-weight:800}
+.step .sub{color:var(--mut);margin:6px 0 14px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
+.opt:hover{border-color:var(--mut)}
+.opt:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--aqua);background:var(--aquabg)}
+.opt .t{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.opt .d{color:var(--mut);font-size:14px}
+.opt .p{font-weight:600;white-space:nowrap}
+.opt .x{color:var(--aqua);font-size:13px;font-weight:600}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.day{all:unset;box-sizing:border-box;cursor:pointer;flex:none;scroll-snap-align:start;width:72px;text-align:center;padding:10px 6px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.day b{display:block;font:800 22px Archivo,sans-serif}
+.day small{color:var(--mut);font-size:13px}
+.day[aria-pressed=true]{border-color:var(--aqua);background:var(--aquabg)}
+.day:focus-visible,.slot:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.slot{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 16px;min-height:44px;border:2px solid var(--line);border-radius:999px;font-weight:600}
+.slot[aria-pressed=true]{border-color:var(--aqua);background:var(--aquabg)}
+.slot:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.full{grid-column:1/-1}
+input,textarea{font:16px Inter,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--aqua);outline-offset:1px}
+aside{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+aside h3{font-size:20px;font-weight:800;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row span:last-child{font-weight:600;text-align:right}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.total b{font:800 36px Archivo,sans-serif}
+.when{color:var(--mut);font-size:14px;margin-top:4px}
+.dep{margin-top:10px;font-size:14px}
+.go{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;margin-top:16px;padding:14px;border-radius:12px;background:var(--red);color:#fff;font-weight:600;min-height:48px}
+.go:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.go[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.need{font-size:13px;color:var(--mut);margin-top:8px;text-align:center}
+.done{display:none;text-align:center;padding:24px 8px}
+.done h3{font-size:26px;color:var(--aqua);margin-bottom:8px}
+.done button{all:unset;cursor:pointer;margin-top:14px;padding:10px 16px;border:2px solid var(--line);border-radius:999px;font-weight:600}
+footer.band{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:820px){.hero .wrap,main .wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}form{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.opt,.day,.slot{transition:border-color .15s,background .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><div class="logo">Glossline <b>Mobile Detailing</b></div><div class="demo">Demo page. Sample business and prices. Nothing is booked or charged.</div></div></header>
+
+<div class="band hero"><div class="wrap">
+  <div>
+    <h1>Book your detail in two minutes</h1>
+    <p>Pick your service, your car and how dirty it is. You see the price and the time before you book. We come to you.</p>
+    <div class="facts"><div><span>No DMs</span> to get a quote</div><div><span>$50</span> deposit holds your spot</div></div>
+  </div>
+  <svg viewBox="0 0 640 300" role="img" aria-label="A glossy red sedan with water beads, next to a foam cannon">
+    <defs>
+      <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2324d"/><stop offset="1" stop-color="#8e0c22"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe9f3"/><stop offset="1" stop-color="#3a6f80"/></linearGradient>
+      <linearGradient id="foam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfeff6"/></linearGradient>
+    </defs>
+    <ellipse cx="300" cy="262" rx="250" ry="16" fill="#000" opacity=".18"/>
+    <path d="M70 210 C70 175 95 160 140 155 L215 150 C245 110 290 92 350 92 C405 92 440 110 470 148 L540 160 C575 167 590 185 590 212 L590 228 C590 238 582 244 572 244 L88 244 C78 244 70 238 70 228 Z" fill="url(#paint)"/>
+    <path d="M232 150 C258 118 295 104 345 104 C392 104 420 118 446 150 Z" fill="url(#glass)"/>
+    <path d="M338 104 L332 150" stroke="#8e0c22" stroke-width="6"/>
+    <path d="M90 186 C200 172 420 172 580 190" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none"/>
+    <path d="M100 222 L580 222" stroke="#6d0a1a" stroke-width="3"/>
+    <rect x="300" y="190" width="28" height="5" rx="2.5" fill="#6d0a1a"/>
+    <rect x="420" y="188" width="28" height="5" rx="2.5" fill="#6d0a1a"/>
+    <path d="M560 176 L586 182 L586 196 L560 192 Z" fill="#ffe8a8"/>
+    <path d="M72 190 L92 186 L92 200 L72 202 Z" fill="#ff5a6e"/>
+    <g fill="#1a1d21"><circle cx="170" cy="244" r="38"/><circle cx="480" cy="244" r="38"/></g>
+    <g fill="#c9d2d8"><circle cx="170" cy="244" r="20"/><circle cx="480" cy="244" r="20"/></g>
+    <g fill="#8a969e"><circle cx="170" cy="244" r="7"/><circle cx="480" cy="244" r="7"/></g>
+    <g fill="#fff" opacity=".85">
+      <circle cx="160" cy="175" r="3"/><circle cx="182" cy="168" r="2"/><circle cx="250" cy="182" r="3.5"/><circle cx="276" cy="170" r="2"/><circle cx="380" cy="176" r="3"/><circle cx="410" cy="190" r="2.5"/><circle cx="470" cy="172" r="3"/><circle cx="505" cy="184" r="2"/><circle cx="300" cy="125" r="2.5"/><circle cx="395" cy="120" r="2"/>
+    </g>
+    <path d="M520 120 C540 96 590 92 612 108 C632 96 640 128 620 140 C606 156 560 156 540 146 C520 148 506 134 520 120 Z" fill="url(#foam)" opacity=".95"/>
+    <circle cx="600" cy="80" r="9" fill="url(#foam)"/><circle cx="572" cy="74" r="6" fill="url(#foam)"/>
+  </svg>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div id="flow">
+    <section class="step"><h2>What do you need?</h2><p class="sub">Pick one service.</p><div class="opts" id="svc"></div></section>
+    <section class="step"><h2>What do you drive?</h2><p class="sub">Bigger vehicles take longer and cost more.</p><div class="opts" id="size"></div></section>
+    <section class="step"><h2>How dirty is it?</h2><p class="sub">Pick the closest match. Be honest, so the time slot fits.</p><div class="opts" id="cond"></div></section>
+    <section class="step"><h2>Add-ons</h2><p class="sub">Optional. Pick any.</p><div class="opts" id="add"></div></section>
+    <section class="step"><h2>Pick a time</h2><p class="sub">Open slots for the next week.</p><div class="days" id="days"></div><div class="slots" id="slots"></div></section>
+    <section class="step"><h2>Where should we come?</h2><p class="sub">We text you when we're on the way.</p>
+      <form id="info" novalidate>
+        <label>Name<input id="nm" autocomplete="name" required></label>
+        <label>Phone<input id="ph" type="tel" autocomplete="tel" required placeholder="555 123 4567"></label>
+        <label class="full">Service address<input id="ad" autocomplete="street-address" required></label>
+        <label class="full">Notes for the detailer<textarea id="nt" rows="2" placeholder="Gate code, water access, pet hair, anything we should know"></textarea></label>
+      </form>
+    </section>
+  </div>
+  <aside aria-live="polite">
+    <div id="sum">
+      <h3>Your booking</h3>
+      <div id="rows"></div>
+      <div class="total"><span>Total</span><b id="tot">$0</b></div>
+      <div class="when" id="when"></div>
+      <div class="dep" id="dep"></div>
+      <button class="go" id="go" type="button">Book and pay deposit</button>
+      <div class="need" id="need"></div>
+    </div>
+    <div class="done" id="done">
+      <h3>You're booked</h3>
+      <p id="conf"></p>
+      <p class="demo">Demo only. On the real site, a $50 card deposit would go through Stripe here and you'd get a text.</p>
+      <button type="button" id="again">Start over</button>
+    </div>
+  </aside>
+</div></main>
+
+<footer class="band"><div class="wrap">Glossline Mobile Detailing is a sample business for this demo. Prices, times and slots are made up.</div></footer>
+
+<script>
+{
+const SVC=[
+ {id:"ext",n:"Exterior wash and wax",d:"Foam wash, wheels, tires, spray wax",p:[89,109,129],m:90},
+ {id:"int",n:"Interior detail",d:"Vacuum, steam, shampoo mats, wipe-down",p:[139,169,189],m:150},
+ {id:"full",n:"Full detail",d:"Everything inside and out",p:[219,259,299],m:240}];
+const SIZE=[{id:"s",n:"Sedan or coupe",d:"Civic, Camry, Model 3"},{id:"m",n:"SUV or crossover",d:"RAV4, Explorer, Model Y"},{id:"l",n:"Truck or minivan",d:"F-150, Tacoma, Odyssey"}];
+const COND=[
+ {id:"light",n:"Light",d:"Dust and crumbs, light fingerprints",pct:0,m:0},
+ {id:"mod",n:"Moderate",d:"Ground-in dirt, sticky cup holders, kid messes",pct:20,m:30},
+ {id:"heavy",n:"Heavy",d:"Mud, heavy grime, strong odors",pct:45,m:75}];
+const ADD=[
+ {id:"pet",n:"Pet hair removal",p:40,m:30},{id:"cer",n:"Ceramic spray sealant",p:60,m:30},
+ {id:"eng",n:"Engine bay clean",p:35,m:20},{id:"head",n:"Headlight restore",p:50,m:30}];
+const TIMES=["8:00 AM","11:00 AM","2:00 PM","4:30 PM"];
+const DEPOSIT=50;
+const $=i=>document.getElementById(i);
+const money=n=>"$"+n.toFixed(n%1?2:0);
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+"h ":"")+(r?r+"m":"").trim()};
+const today=new Date();today.setHours(0,0,0,0);
+const DAYS=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i+1);return d});
+const key=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const taken=(d,t)=>((d.getDate()*7+TIMES.indexOf(t)*3)%5)===0||d.getDay()===0;
+let S={svc:"full",size:"m",cond:"mod",add:["pet"],day:key(DAYS[0]),time:"",done:false};
+
+function priceParts(){
+  const sv=SVC.find(x=>x.id===S.svc),si=SIZE.findIndex(x=>x.id===S.size),co=COND.find(x=>x.id===S.cond);
+  const base=sv.p[si],extra=Math.round(base*co.pct/100),adds=ADD.filter(a=>S.add.includes(a.id));
+  const total=base+extra+adds.reduce((t,a)=>t+a.p,0);
+  const mins=Math.round(sv.m*(1+si*.2))+co.m+adds.reduce((t,a)=>t+a.m,0);
+  return {sv,si,co,base,extra,adds,total,mins};
+}
+function opt(o,on,price,extra){return `<button type="button" class="opt" data-id="${o.id}" aria-pressed="${on}"><span class="t">${o.n}${price?`<span class="p">${price}</span>`:""}</span>${o.d?`<span class="d">${o.d}</span>`:""}${extra?`<span class="x">${extra}</span>`:""}</button>`}
+function draw(){
+  const P=priceParts(),si=P.si;
+  $("svc").innerHTML=SVC.map(o=>opt(o,o.id===S.svc,money(o.p[si]))).join("");
+  $("size").innerHTML=SIZE.map((o,i)=>opt(o,o.id===S.size,money(P.sv.p[i]))).join("");
+  $("cond").innerHTML=COND.map(o=>{const b=P.sv.p[si];return opt(o,o.id===S.cond,money(b+Math.round(b*o.pct/100)),o.m?`+${dur(o.m)}`:"")}).join("");
+  $("add").innerHTML=ADD.map(o=>opt(o,S.add.includes(o.id),"+"+money(o.p),"+"+dur(o.m))).join("");
+  $("days").innerHTML=DAYS.map(d=>`<button type="button" class="day" data-k="${key(d)}" aria-pressed="${key(d)===S.day}"><small>${d.toLocaleDateString(undefined,{weekday:"short"})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString(undefined,{month:"short"})}</small></button>`).join("");
+  const D=DAYS.find(d=>key(d)===S.day)||DAYS[0];
+  $("slots").innerHTML=TIMES.map(t=>`<button type="button" class="slot" data-t="${t}" aria-pressed="${t===S.time}" ${taken(D,t)?"disabled":""}>${t}</button>`).join("");
+  const rows=[[P.sv.n+", "+SIZE[si].n.toLowerCase(),money(P.base)]];
+  if(P.extra)rows.push([P.co.n+" condition",money(P.extra)]);
+  P.adds.forEach(a=>rows.push([a.n,money(a.p)]));
+  $("rows").innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+  $("tot").textContent=money(P.total);
+  $("when").textContent="About "+dur(P.mins)+(S.time?", "+D.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" at "+S.time:"");
+  $("dep").textContent=`${money(DEPOSIT)} deposit today, ${money(P.total-DEPOSIT)} when we finish.`;
+  const miss=[];if(!S.time)miss.push("a time");if(!$("nm").value.trim())miss.push("your name");if(!$("ph").value.trim())miss.push("your phone");if(!$("ad").value.trim())miss.push("your address");
+  $("go").setAttribute("aria-disabled",miss.length?"true":"false");
+  $("need").textContent=miss.length?"Still need "+miss.join(", ")+".":"";
+  $("sum").style.display=S.done?"none":"";$("done").style.display=S.done?"block":"none";
+  if(S.done)$("conf").textContent=`${P.sv.n} for ${$("nm").value.trim()}, ${D.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})} at ${S.time}. Total ${money(P.total)}.`;
+}
+function pick(e){
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  const box=b.parentElement.id;
+  if(box==="svc")S.svc=b.dataset.id;
+  else if(box==="size")S.size=b.dataset.id;
+  else if(box==="cond")S.cond=b.dataset.id;
+  else if(box==="add"){const i=S.add.indexOf(b.dataset.id);i<0?S.add.push(b.dataset.id):S.add.splice(i,1)}
+  else if(box==="days"){S.day=b.dataset.k;S.time=""}
+  else if(box==="slots")S.time=b.dataset.t;
+  else return;
+  draw();
+}
+$("flow").addEventListener("click",pick);
+$("info").addEventListener("input",draw);
+$("info").addEventListener("submit",e=>e.preventDefault());
+$("go").addEventListener("click",()=>{if($("go").getAttribute("aria-disabled")==="true"){$("need").scrollIntoView({block:"nearest"});return}S.done=true;draw()});
+$("again").addEventListener("click",()=>{S.done=false;S.time="";["nm","ph","ad","nt"].forEach(i=>$(i).value="");draw()});
+function start(d){if(d&&d.svc){if(Array.isArray(d.f))d.f.forEach((v,i)=>{$(F[i]).value=v||""});delete d.f;S=Object.assign(S,d);if(!DAYS.some(x=>key(x)===S.day))S.day=key(DAYS[0])}draw()}
+const F=["nm","ph","ad","nt"];
+window.claude?.hot?.snapshot(()=>Object.assign({},S,{f:F.map(i=>$(i).value)}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
